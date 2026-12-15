@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
-import { spawn } from 'child_process';
-import { exec } from 'child_process';
+import { execFile, spawn } from 'child_process';
 import * as path from 'path';
 import * as os from 'os';
 import * as fs from 'fs';
@@ -23,14 +22,12 @@ export async function runAllTests(testCases: TestCase[]) {
   }
   const filePath = editor.document.uri.fsPath;
 
-  // Generate a temporary executable path in the system's temp directory
-  const tempExecPath = path.join(os.tmpdir(), `temp_exec_${Date.now()}`);
-
-  const compileCommand = `g++ -o "${tempExecPath}" "${filePath}"`;
+  // Never interpolate paths into a shell command. Compiler arguments are passed separately.
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cp-helper-'));
+  const tempExecPath = path.join(tempDir, process.platform === 'win32' ? 'solution.exe' : 'solution');
 
   try {
-    // Compile the program
-    await execPromise(compileCommand);
+    await execFilePromise('g++', ['-o', tempExecPath, filePath]);
 
     for (const testCase of testCases) {
       const result = await runTestCase(tempExecPath, testCase.input, testCase.expectedOutput);
@@ -43,10 +40,7 @@ export async function runAllTests(testCases: TestCase[]) {
   } catch (err: any) {
     vscode.window.showErrorMessage(`Compilation Error: ${err.message}`);
   } finally {
-    // Clean up the temporary executable
-    if (fs.existsSync(tempExecPath)) {
-      fs.unlinkSync(tempExecPath);
-    }
+    fs.rmSync(tempDir, { recursive: true, force: true });
   }
 }
 
@@ -92,9 +86,9 @@ export async function runTestCase(execPath: string, input: string, expectedOutpu
   });
 }
 
-export function execPromise(command: string): Promise<void> {
+export function execFilePromise(file: string, args: string[]): Promise<void> {
   return new Promise((resolve, reject) => {
-    exec(command, (error: any, stdout: string, stderr: string) => {
+    execFile(file, args, (error: Error | null) => {
       if (error) {
         reject(error);
       } else {

@@ -10,7 +10,8 @@ export class ConfigService {
   }
   
   static get timeoutDuration(): number {
-    return vscode.workspace.getConfiguration('cp-helper').get('timeout') || 2000;
+    const timeout = vscode.workspace.getConfiguration('cp-helper').get<number>('timeout');
+    return typeof timeout === 'number' && Number.isFinite(timeout) && timeout > 0 ? timeout : 2000;
   }
 
   static get latexTemplatePath(): string {
