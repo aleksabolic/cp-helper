@@ -2,17 +2,24 @@
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-15
+
+- Hardened C++ compilation with argument-safe process execution and isolated temporary output.
+- Added validation for contest and folder names, task counts, and existing contest directories.
+- Improved webview message and file/edit validation, with regression tests.
+- Updated cross-spawn to 7.1.2.
+
+## [Released]
+
 - Initial release
 
 - Release 0.0.4.
-Added feature for copying code without headers. 
+Added feature for copying code without headers.
 Fixed contest creation.
 
 - Release 0.0.5.
 Added subfolder picker feature.
 Added auto resize for input and output textboxes.
-
-## [Released]
 
 - Release 0.0.6.
 Official release for vscode marketplace.
