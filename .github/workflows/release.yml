@@ -18,7 +18,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - run: npm ci
-      - run: npx @vscode/vsce@latest publish --azure-credential
+      - run: npx @vscode/vsce@latest publish --oidc 
