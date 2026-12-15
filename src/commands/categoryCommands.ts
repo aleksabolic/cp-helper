@@ -26,11 +26,11 @@ export async function addCategoriesHandler() {
   }
 
   // Insert categories into the file header
-  insertCategoriesIntoHeader(editor, selectedCategories);
+  await insertCategoriesIntoHeader(editor, selectedCategories);
   await editor.document.save();
 }
 
-export function insertCategoriesIntoHeader(editor: vscode.TextEditor, categories: string[]) {
+export async function insertCategoriesIntoHeader(editor: vscode.TextEditor, categories: string[]) {
   const document = editor.document;
 
   const categoriesLine = `// Categories: ${categories.join(', ')}\n`;
@@ -48,7 +48,7 @@ export function insertCategoriesIntoHeader(editor: vscode.TextEditor, categories
       if (line.startsWith('// Categories:')) {
         // Replace existing categories line
         const range = new vscode.Range(new vscode.Position(i, 0), new vscode.Position(i + 1, 0));
-        editor.edit(editBuilder => {
+        await editor.edit(editBuilder => {
           editBuilder.replace(range, categoriesLine);
         });
         return;
@@ -70,7 +70,7 @@ export function insertCategoriesIntoHeader(editor: vscode.TextEditor, categories
 
   insertPosition = new vscode.Position(headerEndLine, 0);
 
-  editor.edit(editBuilder => {
+  await editor.edit(editBuilder => {
     editBuilder.insert(insertPosition, categoriesLine);
   });
 }

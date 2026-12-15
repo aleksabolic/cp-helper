@@ -1,4 +1,4 @@
-import {runAllTests} from '../utils/testRunner'
+import {runAllTests} from '../utils/testRunner';
 import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
@@ -24,9 +24,17 @@ export class CPHelperViewProvider implements vscode.WebviewViewProvider {
     webviewView.webview.html = this.getHtmlForWebview(webviewView.webview);
 
     webviewView.webview.onDidReceiveMessage(async message => {
-      if(message.command == 'runTests'){
-        await runAllTests(message.testCases);
-        webviewView.webview.postMessage({ command: 'testResult', results: message.testCases });
+      if(message.command === 'runTests'){
+        if (!Array.isArray(message.testCases)) {
+          return;
+        }
+        const testCases = message.testCases.filter((testCase: any) =>
+          testCase &&
+          typeof testCase.input === 'string' &&
+          typeof testCase.expectedOutput === 'string'
+        );
+        await runAllTests(testCases);
+        webviewView.webview.postMessage({ command: 'testResult', results: testCases });
       }
     });
   }

@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
-import { ConfigService } from '../utils/configService';
 import { getLatexTemplate } from '../utils/templateManager';
 
 
@@ -43,17 +42,17 @@ export async function openLatexFile() {
   // Check if the LaTeX file exists.
   try {
     await vscode.workspace.fs.stat(latexFileUri);
-    // File exists: open it.
-    const texDoc = await vscode.workspace.openTextDocument(latexFileUri);
-    await vscode.window.showTextDocument(texDoc, { viewColumn: vscode.ViewColumn.Two});
-  } catch (err) {
-    // File doesn't exist.
-    await vscode.workspace.fs.createDirectory(latexFolderUri);
-
-    const latexTemplate = await getLatexTemplate(); 
-    await vscode.workspace.fs.writeFile(latexFileUri, Buffer.from(latexTemplate, "utf8"));
-
-    const texDoc = await vscode.workspace.openTextDocument(latexFileUri);
-    await vscode.window.showTextDocument(texDoc, { viewColumn: vscode.ViewColumn.Two});
+  } catch (err: any) {
+    if (err instanceof vscode.FileSystemError && err.code === 'FileNotFound') {
+      await vscode.workspace.fs.createDirectory(latexFolderUri);
+      const latexTemplate = await getLatexTemplate();
+      await vscode.workspace.fs.writeFile(latexFileUri, Buffer.from(latexTemplate, "utf8"));
+    } else {
+      vscode.window.showErrorMessage(`Failed to check LaTeX file: ${err.message}`);
+      return;
+    }
   }
+
+  const texDoc = await vscode.workspace.openTextDocument(latexFileUri);
+  await vscode.window.showTextDocument(texDoc, { viewColumn: vscode.ViewColumn.Two });
 }

@@ -44,7 +44,7 @@ export async function pickFolder(currentUri: vscode.Uri): Promise<vscode.Uri | u
   const choice = await vscode.window.showQuickPick(pickItems, {
     placeHolder: `Folder: ${currentUri.fsPath}`
   });
-  if (!choice) return;
+  if (!choice) {return;}
 
   // If user picks '.', return currentUri
   if (choice.label === '.') {
@@ -54,7 +54,11 @@ export async function pickFolder(currentUri: vscode.Uri): Promise<vscode.Uri | u
   // If user picks 'Create new folder', prompt for name, create it, then recurse
   if (choice.label === 'Create new folder') {
     const folderName = await vscode.window.showInputBox({ prompt: 'Enter new folder name' });
-    if (!folderName) return;
+    if (!folderName) {return;}
+    if (!validateFileName(folderName)) {
+      vscode.window.showErrorMessage('Invalid folder name');
+      return;
+    }
 
     const newFolderUri = vscode.Uri.joinPath(currentUri, folderName);
     try {
@@ -81,7 +85,15 @@ export function validateFileName(fileName: string): boolean {
   ];
 
   // Check if the filename is empty or too long
-  if (!fileName || fileName.length > 255) {
+  if (!fileName || fileName.trim() !== fileName || fileName.length > 255) {
+    return false;
+  }
+
+  if (fileName === '.' || fileName === '..') {
+    return false;
+  }
+
+  if (fileName.endsWith('.')) {
     return false;
   }
 
@@ -91,7 +103,8 @@ export function validateFileName(fileName: string): boolean {
   }
 
   // Check for reserved names (case-insensitive)
-  if (reservedNames.includes(fileName.toUpperCase())) {
+  const baseName = fileName.split('.')[0].toUpperCase();
+  if (reservedNames.includes(baseName)) {
     return false;
   }
 
@@ -101,7 +114,7 @@ export function validateFileName(fileName: string): boolean {
 export function getHeader(url: string): string {
   const now = new Date();
   const header = `// Problem URL: ${url}\n// Start Time: ${now.toLocaleString()}\n\n`;
-  return header
+  return header;
 }
 
 export async function checkFileDoesNotExist(fileUri: vscode.Uri, fileDisplayName: string): Promise<boolean> {
